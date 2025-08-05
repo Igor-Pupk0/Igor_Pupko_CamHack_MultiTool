@@ -5,6 +5,7 @@ import os
 from time import sleep
 import requests.exceptions
 from files.baseFunctions import get_api_results, ping_ips_for_valid, set_variables
+from GoAhead_vuln_tool.user_strings import clean_string
 
 
 ### Базовые переменные
@@ -80,17 +81,18 @@ def get_creditionals_from_vuln_ips(Timeout): # Получаем содержим
                 writefile.close()
 
                 if os.name == "nt":
-                    output = subprocess.check_output("powershell ./GoAhead_vuln_tool/strings.exe -nobanner 'GoAhead_vuln_tool/passfiles/pass.txt'", shell=True) # Удаляет не utf-8 строки
-
+                    #output = subprocess.check_output("powershell ./GoAhead_vuln_tool/strings.exe -nobanner 'GoAhead_vuln_tool/passfiles/pass.txt'", shell=True) # Удаляет не utf-8 строки
+                    output = clean_string(response.text)
                 else:
-                    output = subprocess.check_output("strings 'GoAhead_vuln_tool/passfiles/pass.txt'", shell=True) # Совместимость с Linux/MacOS
-
-                passwr.write(f"Strings with login/passwords for {vuln_ip_host} \n" + output.decode("utf-8", errors="ignore"))
+                    #output = subprocess.check_output("strings 'GoAhead_vuln_tool/passfiles/pass.txt'", shell=True) # Совместимость с Linux/MacOS
+                    output = clean_string(response.text)
+                passwr.write(f"Strings with login/passwords for {vuln_ip_host} \n" + output)
 
     try: os.remove("GoAhead_vuln_tool/passfiles/pass.txt")
     except FileNotFoundError:
         pass
     file.close()
+    input("Нажми Enter: ")
 
 
 def all_in_one(API_KEY, search_request, page, Timeout): # Оптимизированный вариант пункта "Все вместе"

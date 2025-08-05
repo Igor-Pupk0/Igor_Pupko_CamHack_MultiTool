@@ -1,10 +1,18 @@
 ### Импорт библиотек
-
+import logging
 import requests
 import json
+import time
 from time import sleep
-
+from os import system, name
 import socket
+
+def error_action(message: str, sleep_time: float):
+    logging.error(message)
+    time.sleep(sleep_time)
+
+def clean_screen():
+    system('cls' if name == 'nt' else 'clear')
 
 ### Базовые переменные
 
@@ -17,13 +25,12 @@ def set_variables(FILES_FOLDER):
 ### Получаем данные с API
 
 def get_api_results(API_KEY, search_request, page):
-
     with open(API_RESULTS_FILE, "w") as file:
-
         response = requests.get(f"https://api.shodan.io/shodan/host/search?key={API_KEY}&query={search_request}&page={page}")
+
         if response.status_code == 401:
-            print("Неверный API ключ")
-            exit()
+            error_action("Неверный API ключ", 4)
+            return
 
         file.write(response.text)
 
@@ -32,9 +39,7 @@ def get_api_results(API_KEY, search_request, page):
 def ping_ips_for_valid(Timeout):
 
     js = open(API_RESULTS_FILE, "r", encoding="utf-8")
-
     js_data = json.loads(js.read())
-
     js.close()
 
     total_cams = js_data["total"]
@@ -49,11 +54,9 @@ def ping_ips_for_valid(Timeout):
         try:
             tmp = js_data["matches"][i]["tags"]
         except KeyError:
-    
             return False
         
         else:
-
             for o in js_data["matches"][i]["tags"]:
 
                 if o == 'honeypot':
@@ -85,7 +88,7 @@ def ping_ips_for_valid(Timeout):
                 continue
         
         if ping(host, port):
-            count_ips += 1
+            count_ips += 1 
             print(str(i) + ")OK: " + host)
             
             if count_ips == 1:

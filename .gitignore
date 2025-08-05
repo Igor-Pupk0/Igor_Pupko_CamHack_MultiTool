@@ -1,0 +1,5 @@
+settings.json
+/GoAhead_vuln_tool/passfiles/
+/GoAhead_vuln_tool/files/
+/OpenCam_RTSP/files/
+*.pyc

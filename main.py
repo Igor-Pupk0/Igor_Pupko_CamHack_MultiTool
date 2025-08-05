@@ -1,82 +1,25 @@
 from GoAhead_vuln_tool.main_goahead import main as goAheadTool_start
 from OpenCam_RTSP.mainOpenCam import main as openCamTool_start
-from files.settings import get_settings
-from os import system, name
-import json
-
-def get_version():
-    settings_parameters = get_settings()
-    return settings_parameters["settings"]["info"]["version"]
-
-banner = f"""
-
-    ██╗ ██████╗  ██████╗ ██████╗     ██████╗ ██╗   ██╗██████╗ ██╗  ██╗ ██████╗ 
-    ██║██╔════╝ ██╔═══██╗██╔══██╗    ██╔══██╗██║   ██║██╔══██╗██║ ██╔╝██╔═══██╗
-    ██║██║  ███╗██║   ██║██████╔╝    ██████╔╝██║   ██║██████╔╝█████╔╝ ██║   ██║
-    ██║██║   ██║██║   ██║██╔══██╗    ██╔═══╝ ██║   ██║██╔═══╝ ██╔═██╗ ██║   ██║
-    ██║╚██████╔╝╚██████╔╝██║  ██║    ██║     ╚██████╔╝██║     ██║  ██╗╚██████╔╝
-    ╚═╝ ╚═════╝  ╚═════╝ ╚═╝  ╚═╝    ╚═╝      ╚═════╝ ╚═╝     ╚═╝  ╚═╝ ╚═════╝ 
-                                                                               
-     ██████╗ █████╗ ███╗   ███╗██╗  ██╗ █████╗  ██████╗██╗  ██╗                
-    ██╔════╝██╔══██╗████╗ ████║██║  ██║██╔══██╗██╔════╝██║ ██╔╝                
-    ██║     ███████║██╔████╔██║███████║███████║██║     █████╔╝                 
-    ██║     ██╔══██║██║╚██╔╝██║██╔══██║██╔══██║██║     ██╔═██╗                 
-    ╚██████╗██║  ██║██║ ╚═╝ ██║██║  ██║██║  ██║╚██████╗██║  ██╗                
-     ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝                
-                                                                               
-    ███╗   ███╗██╗   ██╗██╗  ████████╗██╗████████╗ ██████╗  ██████╗ ██╗        
-    ████╗ ████║██║   ██║██║  ╚══██╔══╝██║╚══██╔══╝██╔═══██╗██╔═══██╗██║        
-    ██╔████╔██║██║   ██║██║     ██║   ██║   ██║   ██║   ██║██║   ██║██║        
-    ██║╚██╔╝██║██║   ██║██║     ██║   ██║   ██║   ██║   ██║██║   ██║██║        
-    ██║ ╚═╝ ██║╚██████╔╝███████╗██║   ██║   ██║   ╚██████╔╝╚██████╔╝███████╗   
-    ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═╝   ╚═╝   ╚═╝    ╚═════╝  ╚═════╝ ╚══════╝   
-                                                                               
-
-    Версия:{get_version()}
-"""
-
-def clean_screen():
-    system('cls' if name == 'nt' else 'clear')
-
-INVALID_INPUT = "Неправильное значение"
-
-def init():
-    while True:
-        print(f"""{banner}
-              
-            1) Взлом через дырку в камерах "GoAhead")   
-            2) Сбор открытых камер работающие по RTSP
-            
-
-            0) Выход
-            
-                """)    
-        
-        try: input_action = int(input("Выбери действие: "))
-        except ValueError:
-            print(INVALID_INPUT)
-            continue
-
-        if input_action <= 2 or input_action <= 0:
-            print("Понял")
-
-            if input_action == 1:
-                clean_screen()
-                goAheadTool_start()
-                break
-
-            elif input_action == 2:
-                clean_screen()
-                openCamTool_start()
-                break
-
-            else:
-                break
-        else:
-            print(INVALID_INPUT)
-            continue
+from files.banners import MAIN_MENU
+from files.baseFunctions import clean_screen, error_action
 
 if __name__ == "__main__":
-    init()
+    print(MAIN_MENU)    
+    actions = {
+        1: goAheadTool_start,
+        2: openCamTool_start,
 
-ex = input("Нажми Enter для закрытия окна")
+        0: exit
+    }
+    while True:
+        try:
+            input_action = int(input("Выбери действие: "))
+            needed_action = actions.get(input_action)
+
+            if needed_action:
+                clean_screen() if needed_action != exit else None
+                needed_action()
+
+        except ValueError:
+            error_action("Неправильное значение", 2)
+
